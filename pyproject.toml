@@ -1,0 +1,97 @@
+[build-system]
+requires = ["setuptools>=77.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sovereign-ai-kit"
+version = "0.1.0"
+description = "Sovereign Air-Gapped Enterprise AI Starter: Deterministic I/O Security Guardrails (SQL/OOXML/PII), Docling/MarkItDown/pypdf Bilingual RTL Post-Processor Bridge, Agent Skills, and Unified MCP Stack"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Mohamed Shaban", email = "m.shaban@nisronix.com" },
+]
+keywords = [
+    "sovereign-ai",
+    "air-gapped",
+    "enterprise-ai",
+    "ai-security",
+    "text-to-sql",
+    "pii-redaction",
+    "docling",
+    "markitdown",
+    "arabic-rag",
+    "mcp",
+    "agent-skills",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+dependencies = [
+    "ai-io-guard>=0.2.0",
+]
+
+[project.optional-dependencies]
+arabic = [
+    "arabic-pdf-rag>=0.4.1",
+    "arabic-docx-healer>=0.1.1",
+]
+gateway = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "prompt-shield-guard>=0.3.0",
+    "robovai-rbac>=0.3.0",
+    "llm-failover-router>=0.3.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+    "mypy>=1.10.0",
+    "pyyaml>=6.0.0",
+]
+
+[project.scripts]
+sovereign-ai-kit = "sovereign_ai_kit.cli:main"
+
+[project.urls]
+Homepage = "https://nisronix.com"
+Repository = "https://github.com/nisronix/sovereign-ai-kit"
+Issues = "https://github.com/nisronix/sovereign-ai-kit/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra -q"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true

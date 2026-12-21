@@ -1,0 +1,68 @@
+# Sovereign Air-Gapped Enterprise AI Starter
+# Network policy: backend services run on `sovereign_internal` (internal: true — zero internet egress).
+# Pre-pull images and Ollama models on a staging machine before moving to an air-gapped VLAN.
+
+services:
+  ollama:
+    image: ollama/ollama:0.5.7
+    container_name: nisronix-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_models:/root/.ollama
+    networks:
+      - sovereign_internal
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.4
+    container_name: nisronix-qdrant
+    restart: unless-stopped
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks:
+      - sovereign_internal
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: nisronix-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sovereign_ai}
+      POSTGRES_USER: ${POSTGRES_USER:-sovereign}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - sovereign_internal
+
+  sovereign-gateway:
+    build:
+      context: ..
+      dockerfile: stack/Dockerfile
+    container_name: nisronix-sovereign-gateway
+    restart: unless-stopped
+    depends_on:
+      - ollama
+      - qdrant
+      - postgres
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      QDRANT_URL: http://qdrant:6333
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sovereign}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-sovereign_ai}
+      PII_REDACTION_MODE: ${PII_REDACTION_MODE:-indexed}
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - sovereign_internal
+      - gateway_ingress
+
+networks:
+  sovereign_internal:
+    driver: bridge
+    internal: true
+  gateway_ingress:
+    driver: bridge
+
+volumes:
+  ollama_models:
+  qdrant_data:
+  postgres_data:
