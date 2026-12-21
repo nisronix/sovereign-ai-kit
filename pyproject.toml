@@ -65,6 +65,7 @@ dev = [
 
 [project.scripts]
 sovereign-ai-kit = "sovereign_ai_kit.cli:main"
+nsx-sovereign = "sovereign_ai_kit.cli:main"
 
 [project.urls]
 Homepage = "https://nisronix.com"
